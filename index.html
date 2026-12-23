@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AzzuPass - Client-side AES-256-GCM encrypted password manager">
+    <title>AzzuPass | Vault &amp; Password Manager</title>
+    <link rel="icon" type="image/x-icon" href="assets/icon.ico">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="./assets/fonts.css">
+    <link rel="stylesheet" href="./assets/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="assets/qrcode.min.js"></script>
+    <script src="assets/jsotp.min.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" aria-label="Loading AzzuPass">
+        <div class="loading-brand">
+            <div class="brand-lockup">
+                <div class="brand-mark brand-mark-lg">
+                    <img src="assets/icon.ico" alt="AzzuPass logo">
+                </div>
+                <span class="brand-lockup-text">AzzuPass</span>
+            </div>
+            <div class="spinner" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <!-- Ambient Background Mesh -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-grid"></div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen">
+        <div class="auth-shell">
+            <div class="auth-container" id="login-container">
+                <div class="auth-header">
+                    <div class="brand-lockup">
+                        <div class="brand-mark brand-mark-lg">
+                            <img src="assets/icon.ico" alt="AzzuPass logo">
+                        </div>
+                        <h1 class="brand-lockup-text">AzzuPass</h1>
+                    </div>
+                    <div class="security-chip">
+                        <i class="fas fa-shield-alt"></i> Zero-Knowledge AES-256-GCM
+                    </div>
+                    <p>Unlock your encrypted personal vault</p>
+                    <h4 class="auth-tagline">Only Password You Need To Remember</h4>
+                </div>
+
+                <div id="demo-hint" class="demo-hint" style="display: none;">
+                    <div class="demo-hint-text">
+                        <i class="fas fa-sparkles fa-wand-magic-sparkles"></i>
+                        <span>Demo vault ready: <strong>demo@example.com</strong></span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-btn">
+                        <i class="fas fa-bolt"></i> Try Demo
+                    </button>
+                </div>
+
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="login-email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Master Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter your master password" required>
+                            <button type="button" class="password-toggle" id="toggle-login-password" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="caps-warning" aria-live="polite" style="display: none;">
+                            <i class="fas fa-exclamation-circle"></i> Caps Lock is on
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fas fa-unlock-alt"></i> Unlock Vault
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Don't have a vault yet? <a href="#" id="show-register">Create one now</a></p>
+                    <p class="legal-links">Local-first encryption &bull; <a href="#" id="open-terms">Terms of Service</a> &amp; <a href="#" id="open-privacy">Privacy Policy</a></p>
+                </div>
+            </div>
+
+            <!-- Register Container (hidden by default) -->
+            <div class="auth-container" id="register-container" style="display: none;">
+                <div class="auth-header">
+                    <div class="brand-lockup">
+                        <div class="brand-mark brand-mark-lg">
+                            <img src="assets/icon.ico" alt="AzzuPass logo">
+                        </div>
+                        <span class="brand-lockup-text">AzzuPass</span>
+                    </div>
+                    <div class="security-chip">
+                        <i class="fas fa-key"></i> PBKDF2-SHA256 &bull; 210k Rounds
+                    </div>
+                    <h1>Create Your Vault</h1>
+                    <p>Start securing your digital life locally</p>
+                    <h4 class="auth-tagline">Only Password You Need To Remember</h4>
+                </div>
+
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="register-name" autocomplete="name" placeholder="Alex Morgan" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="register-email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password">Master Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="register-password" autocomplete="new-password" placeholder="Create a strong master password" required>
+                            <button type="button" class="password-toggle" id="toggle-register-password" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-confirm">Confirm Master Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="register-confirm" autocomplete="new-password" placeholder="Confirm your master password" required>
+                            <button type="button" class="password-toggle" id="toggle-register-confirm" aria-label="Toggle confirm password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="password-strength-box">
+                            <div class="strength-meter">
+                                <div class="strength-fill" id="strength-fill"></div>
+                            </div>
+                            <div class="strength-label" id="strength-label">Password strength</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fas fa-user-plus"></i> Create Encrypted Vault
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Already have a vault? <a href="#" id="show-login">Sign in</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen">
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+        <div class="app-container">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">
+                        <div class="brand-mark brand-mark-sm">
+                            <img src="assets/icon.ico" alt="AzzuPass logo">
+                        </div>
+                        <div class="sidebar-brand-text">
+                            <span>AzzuPass</span>
+                            <small>AES-256 Vault</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close-modal mobile-sidebar-close" id="close-mobile-menu" aria-label="Close navigation menu">&times;</button>
+                </div>
+
+                <div class="nav-section-label">Workspace</div>
+                <nav class="nav-menu" aria-label="Main navigation">
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="vault">
+                        <i class="fas fa-key"></i>
+                        <span>Password Vault</span>
+                        <span class="badge" id="password-count">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="authenticator">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Authenticator</span>
+                        <span class="badge" id="auth-code-count">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="wallet">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Cards &amp; Notes</span>
+                        <span class="badge" id="wallet-count">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="generator">
+                        <i class="fas fa-bolt"></i>
+                        <span>Generator</span>
+                    </a>
+                    <div class="nav-section-label nav-section-inner">System</div>
+                    <a href="#" class="nav-item" data-page="security">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Security Center</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="trash">
+                        <i class="fas fa-trash-alt"></i>
+                        <span>Trash</span>
+                        <span class="badge" id="trash-count">0</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+
+                <div class="sidebar-encryption-pill" title="Client-side AES-256-GCM encryption active">
+                    <span class="pulse-dot"></span>
+                    <span>Zero-Knowledge Local</span>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="user-avatar">JD</div>
+                        <div class="user-info">
+                            <div class="name" id="user-name">John Doe</div>
+                            <div class="status">Vault: <span id="vault-status">Locked</span></div>
+                        </div>
+                        <div class="user-actions">
+                            <button type="button" class="logout-btn" id="lock-vault-btn" title="Lock Vault" aria-label="Lock Vault">
+                                <i class="fas fa-lock"></i>
+                            </button>
+                            <button type="button" class="logout-btn" id="logout-btn" title="Sign Out" aria-label="Logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Topbar -->
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <button type="button" class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="search-container global-search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="global-search" placeholder="Search vault by title, username, URL, or notes..." aria-label="Search passwords">
+                            <button type="button" class="search-clear-btn" id="clear-global-search" aria-label="Clear search" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+                        </div>
+                    </div>
+
+                    <div class="topbar-actions">
+                        <button type="button" class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+                            <i class="fas fa-keyboard"></i>
+                        </button>
+                        <button type="button" class="btn-icon" id="quick-theme-btn" title="Toggle Light/Dark theme" aria-label="Toggle theme">
+                            <i class="fas fa-sun"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary" id="add-password-btn">
+                            <i class="fas fa-plus"></i> <span>Add Password</span>
+                        </button>
+                        <div class="notification-wrapper">
+                            <button type="button" class="btn-icon" id="notification-btn" aria-label="Security notifications">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                            <span class="notification-badge" id="notification-count" style="display: none;">0</span>
+                            <div class="notification-panel" id="notification-panel" aria-hidden="true">
+                                <div class="notification-panel-header">
+                                    <h3>Security Notifications</h3>
+                                    <span id="notification-summary" class="text-muted">All clear</span>
+                                </div>
+                                <div class="notification-panel-list" id="notification-panel-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Content Area -->
+                <main class="content-area">
+                    <!-- Dashboard Page -->
+                    <div class="page active" id="dashboard-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>Security Overview</h1>
+                                <p>Real-time posture of your encrypted password vault.</p>
+                            </div>
+                            <div class="quick-actions-strip">
+                                <button type="button" class="btn btn-secondary btn-sm" id="dash-quick-generate">
+                                    <i class="fas fa-bolt"></i> Generate
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="dash-quick-scan">
+                                    <i class="fas fa-stethoscope"></i> Health Scan
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="dash-quick-export">
+                                    <i class="fas fa-download"></i> Backup
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-hero">
+                            <div class="health-ring-card">
+                                <div class="health-ring-wrap">
+                                    <svg class="health-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                                        <circle class="health-ring-track" cx="60" cy="60" r="50"></circle>
+                                        <circle class="health-ring-progress" id="dash-health-ring" cx="60" cy="60" r="50"></circle>
+                                    </svg>
+                                    <div class="health-ring-center">
+                                        <span class="health-ring-score" id="dash-health-score">100%</span>
+                                        <span class="health-ring-label">Health</span>
+                                    </div>
+                                </div>
+                                <div class="health-ring-info">
+                                    <div class="health-grade-pill strong" id="dash-health-grade">Strong Posture</div>
+                                    <h3>Vault Security Score</h3>
+                                    <p id="dash-health-summary">Your credentials are protected with AES-256-GCM encryption.</p>
+                                </div>
+                            </div>
+
+                            <div class="stats-grid">
+                                <div class="stat-card clickable-stat" data-filter="all">
+                                    <div class="stat-icon blue">
+                                        <i class="fas fa-key"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="total-passwords">0</h3>
+                                        <p>Total Passwords</p>
+                                    </div>
+                                    <i class="fas fa-chevron-right stat-arrow"></i>
+                                </div>
+
+                                <div class="stat-card clickable-stat" data-filter="all">
+                                    <div class="stat-icon green">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="strong-passwords">0</h3>
+                                        <p>Strong Passwords</p>
+                                    </div>
+                                    <i class="fas fa-chevron-right stat-arrow"></i>
+                                </div>
+
+                                <div class="stat-card clickable-stat" data-filter="weak">
+                                    <div class="stat-icon orange">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="weak-passwords">0</h3>
+                                        <p>Weak Passwords</p>
+                                    </div>
+                                    <i class="fas fa-chevron-right stat-arrow"></i>
+                                </div>
+
+                                <div class="stat-card clickable-stat" data-filter="old">
+                                    <div class="stat-icon purple">
+                                        <i class="fas fa-history"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="old-passwords">0</h3>
+                                        <p>Old Passwords</p>
+                                    </div>
+                                    <i class="fas fa-chevron-right stat-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h2>
+                                    <span><i class="fas fa-clock card-title-icon"></i> Recent Passwords</span>
+                                    <a href="#" class="view-all" id="view-all-passwords">View All <i class="fas fa-arrow-right"></i></a>
+                                </h2>
+                                <div id="recent-passwords">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="fas fa-key"></i>
+                                        </div>
+                                        <h3>No passwords yet</h3>
+                                        <p>Start by adding your first password to the vault.</p>
+                                        <button type="button" class="btn btn-primary" id="add-first-password">
+                                            <i class="fas fa-plus"></i> Add Password
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-side-stack">
+                                <div class="dashboard-card">
+                                    <h2><span><i class="fas fa-bell card-title-icon"></i> Security Alerts</span></h2>
+                                    <div id="security-alerts"></div>
+                                </div>
+
+                                <div class="dashboard-card">
+                                    <h2><span><i class="fas fa-layer-group card-title-icon"></i> Vault Categories</span></h2>
+                                    <div id="category-breakdown" class="category-breakdown"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Vault Page -->
+                    <div class="page" id="vault-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>Password Vault</h1>
+                                <p>Manage, audit, and copy your encrypted credentials</p>
+                            </div>
+                            <div class="vault-view-switcher" role="group" aria-label="Vault layout mode">
+                                <button type="button" class="view-switch-btn active" id="view-mode-grid" data-view-mode="grid" title="Grid view" aria-label="Grid view">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button type="button" class="view-switch-btn" id="view-mode-list" data-view-mode="list" title="Compact list view" aria-label="List view">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vault-actions">
+                            <div class="filter-tabs" role="tablist" aria-label="Filter passwords">
+                                <button type="button" class="filter-tab active" data-filter="all">All</button>
+                                <button type="button" class="filter-tab" data-filter="favorites">Favorites</button>
+                                <button type="button" class="filter-tab" data-filter="weak">Weak</button>
+                                <button type="button" class="filter-tab" data-filter="reused">Reused</button>
+                                <button type="button" class="filter-tab" data-filter="old">Old</button>
+                                <button type="button" class="filter-tab" data-filter="breached">Breached</button>
+                                <button type="button" class="filter-tab" data-filter="recent">Recent</button>
+                            </div>
+
+                            <div class="vault-controls">
+                                <select id="vault-category-filter" class="vault-select" aria-label="Filter by category">
+                                    <option value="all">All Categories</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Work">Work</option>
+                                    <option value="Financial">Financial</option>
+                                    <option value="Social">Social Media</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Entertainment">Entertainment</option>
+                                </select>
+                                <select id="vault-sort" class="vault-select" aria-label="Sort passwords">
+                                    <option value="newest">Newest First</option>
+                                    <option value="title">Title (A-Z)</option>
+                                    <option value="strength-asc">Weakest First</option>
+                                    <option value="strength-desc">Strongest First</option>
+                                    <option value="updated">Recently Updated</option>
+                                </select>
+                                <div class="search-container vault-search-box">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="vault-search" placeholder="Filter vault...">
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm vault-action-btn" id="toggle-select-mode">
+                                    <i class="fas fa-check-square"></i> Select
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vault-bulk-bar" id="vault-bulk-bar" style="display: none;">
+                            <div class="vault-bulk-left">
+                                <span id="bulk-selected-count" class="bulk-count">0 selected</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="select-all-visible-btn">
+                                    <i class="fas fa-check-double"></i> Select All
+                                </button>
+                            </div>
+                            <div class="vault-bulk-actions">
+                                <button type="button" class="btn btn-danger btn-sm" id="delete-selected-btn" disabled>
+                                    <i class="fas fa-trash"></i> Delete Selected
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" id="cancel-select-mode">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="password-grid" id="password-vault">
+                            <!-- Passwords will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Password Generator Page -->
+                    <div class="page" id="generator-page">
+                        <div class="page-header">
+                            <h1>Password Generator</h1>
+                            <p>Cryptographically random passwords &amp; memorable passphrases</p>
+                        </div>
+
+                        <div class="generator-container">
+                            <div class="generator-output">
+                                <div class="generator-mode-tabs">
+                                    <button type="button" class="filter-tab active" data-gen-mode="random">Random Password</button>
+                                    <button type="button" class="filter-tab" data-gen-mode="passphrase">Passphrase</button>
+                                </div>
+                                <div class="generated-password" id="generated-password">Click Generate to create a password</div>
+                                <div class="generator-actions">
+                                    <button type="button" class="btn btn-secondary" id="copy-password">
+                                        <i class="fas fa-copy"></i> Copy
+                                    </button>
+                                    <button type="button" class="btn btn-primary" id="generate-password">
+                                        <i class="fas fa-redo"></i> Generate New
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="save-generated-password">
+                                        <i class="fas fa-plus"></i> Save to Vault
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="strength-indicator">
+                                <div class="strength-header">
+                                    <h3>Password Strength</h3>
+                                    <span class="strength-pill-text" id="strength-text">Very Weak</span>
+                                </div>
+                                <div class="strength-meter">
+                                    <div class="strength-fill weak" id="strength-visual"></div>
+                                </div>
+                                <p>Estimated crack time: <strong id="crack-time">seconds</strong> (<span id="entropy-bits">0</span> bits of entropy).</p>
+                            </div>
+
+                            <div class="generator-settings" id="random-generator-settings">
+                                <div class="setting-group">
+                                    <h3>Password Length</h3>
+                                    <div class="setting">
+                                        <div class="slider-container">
+                                            <input type="range" id="length-slider" min="8" max="64" value="16">
+                                            <span class="slider-value" id="length-value">16</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group">
+                                    <h3>Character Types</h3>
+                                    <div class="options-grid-2col">
+                                        <div class="setting option-tile">
+                                            <label>
+                                                <input type="checkbox" id="include-uppercase" checked>
+                                                <span>Uppercase (A-Z)</span>
+                                            </label>
+                                        </div>
+                                        <div class="setting option-tile">
+                                            <label>
+                                                <input type="checkbox" id="include-lowercase" checked>
+                                                <span>Lowercase (a-z)</span>
+                                            </label>
+                                        </div>
+                                        <div class="setting option-tile">
+                                            <label>
+                                                <input type="checkbox" id="include-numbers" checked>
+                                                <span>Numbers (0-9)</span>
+                                            </label>
+                                        </div>
+                                        <div class="setting option-tile">
+                                            <label>
+                                                <input type="checkbox" id="include-symbols" checked>
+                                                <span>Symbols (!@#$%^&amp;*)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="setting-group" style="margin-bottom: 0;">
+                                    <h3>Advanced Rules</h3>
+                                    <div class="setting">
+                                        <label>
+                                            <input type="checkbox" id="exclude-ambiguous">
+                                            <span>Exclude Ambiguous Characters (l, I, 1, O, 0)</span>
+                                        </label>
+                                    </div>
+                                    <div class="setting">
+                                        <label>
+                                            <input type="checkbox" id="no-repeating">
+                                            <span>No Consecutive Repeating Characters</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="generator-settings" id="passphrase-generator-settings" style="display: none;">
+                                <div class="setting-group">
+                                    <h3>Word Count</h3>
+                                    <div class="setting">
+                                        <div class="slider-container">
+                                            <input type="range" id="word-count-slider" min="3" max="8" value="4">
+                                            <span class="slider-value" id="word-count-value">4</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="setting-group" style="margin-bottom: 0;">
+                                    <h3>Passphrase Options</h3>
+                                    <div class="setting">
+                                        <label for="passphrase-separator"><span>Word Separator</span></label>
+                                        <select id="passphrase-separator" class="vault-select">
+                                            <option value="-">Hyphen (-)</option>
+                                            <option value=".">Period (.)</option>
+                                            <option value="_">Underscore (_)</option>
+                                            <option value=" ">Space ( )</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting">
+                                        <label>
+                                            <input type="checkbox" id="passphrase-capitalize" checked>
+                                            <span>Capitalize Words</span>
+                                        </label>
+                                    </div>
+                                    <div class="setting">
+                                        <label>
+                                            <input type="checkbox" id="passphrase-include-number" checked>
+                                            <span>Append Random Number</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card generator-history-card" id="generator-history-card" style="display: none;">
+                                <h2>
+                                    <span><i class="fas fa-history card-title-icon"></i> Session History</span>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="clear-gen-history">Clear</button>
+                                </h2>
+                                <div id="generator-history-list" class="generator-history-list"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Center Page -->
+                    <div class="page" id="security-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>Security Center</h1>
+                                <p>Audit vault hygiene, 2FA protection, and breach exposure</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="security-hero-scan-btn">
+                                <i class="fas fa-shield-alt"></i> Run Full Audit
+                            </button>
+                        </div>
+
+                        <div class="security-grid">
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <h3>Master Password</h3>
+                                </div>
+                                <p>Rotate your master password and re-encrypt the entire vault.</p>
+                                <div class="security-status">
+                                    <div class="status on" id="master-password-status">Last changed: Today</div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="change-master-btn">Change</button>
+                                </div>
+                            </div>
+
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <h3>Auto-Lock</h3>
+                                </div>
+                                <p>Automatically lock and wipe sensitive memory after inactivity.</p>
+                                <div class="security-status">
+                                    <div class="status on" id="auto-lock-status">Enabled (5 minutes)</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="auto-lock" checked aria-label="Toggle auto-lock">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </div>
+                                    <h3>Breach Alerts</h3>
+                                </div>
+                                <p>Get alerted when credentials match known compromised datasets.</p>
+                                <div class="security-status">
+                                    <div class="status on" id="breach-alerts-status">Enabled</div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="breach-alerts" checked aria-label="Toggle breach alerts">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <h3>Two-Factor Authentication</h3>
+                                </div>
+                                <p>Protect vault unlock with RFC 6238 TOTP &amp; recovery codes.</p>
+                                <div class="security-status">
+                                    <div class="status off" id="two-factor-status">Not enabled</div>
+                                    <button type="button" class="btn btn-primary btn-sm" id="toggle-2fa-btn">Enable</button>
+                                </div>
+                            </div>
+
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-stethoscope"></i>
+                                    </div>
+                                    <h3>Password Health Check</h3>
+                                </div>
+                                <p>Scan your vault for weak, reused, old, and pwned passwords.</p>
+                                <div class="security-status">
+                                    <div class="status on" id="health-check-status">Last scan: Never</div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="health-check-btn">Scan Now</button>
+                                </div>
+                            </div>
+
+                            <div class="security-card">
+                                <div class="security-card-header">
+                                    <div class="security-card-icon">
+                                        <i class="fas fa-download"></i>
+                                    </div>
+                                    <h3>Export &amp; Backup</h3>
+                                </div>
+                                <p>Create an AES-256-GCM encrypted backup or portable export.</p>
+                                <div class="security-status">
+                                    <div class="status" id="backup-status">Last backup: Never</div>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="export-backup-btn">Export</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card" style="margin-top: 24px;">
+                            <h2><span><i class="fas fa-clipboard-check card-title-icon"></i> Security Report</span></h2>
+                            <div id="security-report"></div>
+                        </div>
+
+                        <div class="dashboard-card" style="margin-top: 24px;">
+                            <h2>
+                                <span><i class="fas fa-stream card-title-icon"></i> Recent Vault Activity</span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="clear-audit-log">Clear Log</button>
+                            </h2>
+                            <div id="audit-log-list" class="audit-log-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2FA Authenticator Page -->
+                    <div class="page" id="authenticator-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>2FA Authenticator</h1>
+                                <p>Live RFC 6238 time-based verification codes for your saved accounts</p>
+                            </div>
+                            <div class="auth-timer-pill" id="auth-global-timer-pill">
+                                <span class="pulse-dot"></span>
+                                <span>Refreshing in <strong id="auth-global-timer">30s</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="vault-actions">
+                            <div class="search-container" style="width: 340px;">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="auth-search" placeholder="Filter 2FA accounts...">
+                            </div>
+                            <button type="button" class="btn btn-primary" id="auth-add-entry-btn">
+                                <i class="fas fa-plus"></i> Add Account with 2FA
+                            </button>
+                        </div>
+
+                        <div class="auth-codes-grid" id="authenticator-grid"></div>
+                    </div>
+
+                    <!-- Payment Cards & Secure Notes Page -->
+                    <div class="page" id="wallet-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>Cards &amp; Secure Notes</h1>
+                                <p>Encrypted payment cards, PINs, recovery keys, and private notes</p>
+                            </div>
+                            <div class="quick-actions-strip">
+                                <button type="button" class="btn btn-secondary" id="add-note-btn">
+                                    <i class="fas fa-sticky-note"></i> Add Note
+                                </button>
+                                <button type="button" class="btn btn-primary" id="add-card-btn">
+                                    <i class="fas fa-credit-card"></i> Add Card
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vault-actions">
+                            <div class="filter-tabs" role="tablist" aria-label="Wallet sections">
+                                <button type="button" class="filter-tab active" data-wallet-tab="cards">Payment Cards</button>
+                                <button type="button" class="filter-tab" data-wallet-tab="notes">Secure Notes</button>
+                            </div>
+                            <div class="search-container" style="width: 280px;">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="wallet-search" placeholder="Search cards &amp; notes...">
+                            </div>
+                        </div>
+
+                        <div id="cards-panel">
+                            <div class="cards-grid" id="cards-grid"></div>
+                        </div>
+                        <div id="notes-panel" style="display: none;">
+                            <div class="notes-grid" id="notes-grid"></div>
+                        </div>
+                    </div>
+
+                    <!-- Trash / Recycle Bin Page -->
+                    <div class="page" id="trash-page">
+                        <div class="page-header page-header-row">
+                            <div>
+                                <h1>Trash</h1>
+                                <p>Restore recently deleted items or erase them permanently</p>
+                            </div>
+                            <button type="button" class="btn btn-danger" id="empty-trash-btn" disabled>
+                                <i class="fas fa-trash-alt"></i> Empty Trash
+                            </button>
+                        </div>
+
+                        <div id="trash-list" class="trash-list"></div>
+                    </div>
+
+                    <!-- Settings Page -->
+                    <div class="page" id="settings-page">
+                        <div class="page-header">
+                            <h1>Settings</h1>
+                            <p>Customize your AzzuPass vault preferences and backups</p>
+                        </div>
+
+                        <div class="settings-stack">
+                            <div class="dashboard-card">
+                                <h2><span><i class="fas fa-palette card-title-icon"></i> General Settings</span></h2>
+                                <div class="setting-group" style="margin-bottom: 0;">
+                                    <div class="setting">
+                                        <div>
+                                            <label for="theme-select"><span>Appearance Theme</span></label>
+                                            <p class="setting-desc">Choose dark obsidian, light alabaster, or sync with system.</p>
+                                        </div>
+                                        <select id="theme-select" class="vault-select">
+                                            <option value="dark">Dark Mode</option>
+                                            <option value="light">Light Mode</option>
+                                            <option value="auto">Auto (System)</option>
+                                        </select>
+                                    </div>
+                                    <div class="setting">
+                                        <div>
+                                            <label for="default-length"><span>Default Password Length</span></label>
+                                            <p class="setting-desc">Used by the generator and quick-fill form buttons.</p>
+                                        </div>
+                                        <div class="slider-container" style="max-width: 240px; width: 100%;">
+                                            <input type="range" id="default-length" min="12" max="32" value="16">
+                                            <span class="slider-value" id="default-length-value">16</span>
+                                        </div>
+                                    </div>
+                                    <div class="setting">
+                                        <div>
+                                            <label for="lock-timer"><span>Auto-Lock Timer (minutes)</span></label>
+                                            <p class="setting-desc">Locks the vault automatically after inactivity.</p>
+                                        </div>
+                                        <div class="slider-container" style="max-width: 240px; width: 100%;">
+                                            <input type="range" id="lock-timer" min="1" max="60" value="5">
+                                            <span class="slider-value" id="lock-timer-value">5</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h2><span><i class="fas fa-user-shield card-title-icon"></i> Privacy &amp; Security</span></h2>
+                                <div class="setting-group" style="margin-bottom: 0;">
+                                    <div class="setting">
+                                        <div>
+                                            <span>Clear clipboard 60 seconds after copying</span>
+                                            <p class="setting-desc">Automatically erases sensitive copied passwords.</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="clear-clipboard" checked aria-label="Clear clipboard 60 seconds after copying">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="setting">
+                                        <div>
+                                            <span>Enable quick launch &amp; credential copy helpers</span>
+                                            <p class="setting-desc">Show one-click copy and launch helpers on cards.</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="autofill" checked aria-label="Enable quick launch and credential copy helpers">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="setting">
+                                        <div>
+                                            <span>Check passwords against breached password lists</span>
+                                            <p class="setting-desc">Uses local common list &amp; k-anonymity SHA-1 prefix checks.</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="breach-check" checked aria-label="Check passwords against breached password lists">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="setting">
+                                        <div>
+                                            <span>Enable local security diagnostics</span>
+                                            <p class="setting-desc">Runs diagnostic posture scoring strictly inside your browser.</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="analytics" aria-label="Enable local security diagnostics">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-card danger-zone-card">
+                                <h2><span><i class="fas fa-database card-title-icon"></i> Backup &amp; Danger Zone</span></h2>
+                                <p class="setting-desc" style="margin-bottom: 18px;">Export encrypted backups, import from JSON or CSV, or permanently erase your local vault.</p>
+                                <div class="backup-actions-row">
+                                    <button type="button" class="btn btn-secondary" id="export-data">
+                                        <i class="fas fa-download"></i> Export Vault Data
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="import-data">
+                                        <i class="fas fa-upload"></i> Import Vault Data
+                                    </button>
+                                    <button type="button" class="btn btn-danger" id="delete-account">
+                                        <i class="fas fa-trash"></i> Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lock Screen Overlay -->
+    <div id="lock-screen" class="lock-screen" aria-hidden="true">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="brand-lockup">
+                    <div class="brand-mark brand-mark-lg">
+                        <img src="assets/icon.ico" alt="AzzuPass logo">
+                    </div>
+                    <span class="brand-lockup-text">AzzuPass</span>
+                </div>
+                <div class="security-chip">
+                    <i class="fas fa-lock"></i> Session Locked
+                </div>
+                <h1>Vault Locked</h1>
+                <p id="lock-user-email">Locked for your security</p>
+            </div>
+            <form id="unlock-form" class="auth-form">
+                <input type="text" id="unlock-username" autocomplete="username" style="display: none;" aria-hidden="true" tabindex="-1">
+                <div class="form-group">
+                    <label for="unlock-password">Master Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="unlock-password" autocomplete="current-password" placeholder="Enter your master password" required>
+                        <button type="button" class="password-toggle" id="toggle-unlock-password" aria-label="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fas fa-unlock"></i> Unlock Vault
+                </button>
+            </form>
+            <div class="auth-footer">
+                <p><a href="#" id="switch-account-btn">Sign out &amp; switch account</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Password Modal -->
+    <div class="modal" id="add-password-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Password</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="password-form">
+                    <div class="form-group">
+                        <label for="password-title">Title *</label>
+                        <input type="text" id="password-title" placeholder="e.g., Gmail Account" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-url">Website URL</label>
+                        <input type="url" id="password-url" placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password-username">Username/Email *</label>
+                            <input type="text" id="password-username" placeholder="username or email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password-category">Category</label>
+                            <select id="password-category">
+                                <option value="Personal">Personal</option>
+                                <option value="Work">Work</option>
+                                <option value="Financial">Financial</option>
+                                <option value="Social">Social Media</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-value">Password *</label>
+                        <div class="input-action-row">
+                            <input type="password" id="password-value" autocomplete="new-password" placeholder="Enter password" required style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" id="generate-for-form">
+                                <i class="fas fa-bolt"></i> Generate
+                            </button>
+                            <button type="button" class="btn-icon" id="toggle-password-visibility" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="modal-strength-wrap">
+                            <div class="strength-meter">
+                                <div class="strength-fill" id="add-strength-fill"></div>
+                            </div>
+                            <div class="strength-label" id="add-strength-label">Password strength</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-totp">2FA / TOTP Secret Key (optional)</label>
+                        <input type="text" id="password-totp" placeholder="Base32 secret e.g. JBSWY3DPEHPK3PXP">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password-notes">Notes (optional)</label>
+                        <textarea id="password-notes" rows="3" placeholder="Additional information about this password..."></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="password-favorite">
+                            <span>Mark as favorite</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-password">Save Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Password Modal -->
+    <div class="modal" id="edit-password-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Password</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-password-form">
+                    <input type="hidden" id="edit-password-id">
+                    <div class="form-group">
+                        <label for="edit-password-title">Title *</label>
+                        <input type="text" id="edit-password-title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-password-url">Website URL</label>
+                        <input type="url" id="edit-password-url">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-password-username">Username/Email *</label>
+                            <input type="text" id="edit-password-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-password-category">Category</label>
+                            <select id="edit-password-category">
+                                <option value="Personal">Personal</option>
+                                <option value="Work">Work</option>
+                                <option value="Financial">Financial</option>
+                                <option value="Social">Social Media</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-password-value">Password *</label>
+                        <div class="input-action-row">
+                            <input type="password" id="edit-password-value" autocomplete="new-password" required style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" id="edit-generate">
+                                <i class="fas fa-bolt"></i> Generate
+                            </button>
+                            <button type="button" class="btn-icon" id="toggle-edit-password" aria-label="Toggle password visibility">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="modal-strength-wrap">
+                            <div class="strength-meter">
+                                <div class="strength-fill" id="edit-strength-fill"></div>
+                            </div>
+                            <div class="strength-label" id="edit-strength-label">Password strength</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-password-totp">2FA / TOTP Secret Key (optional)</label>
+                        <input type="text" id="edit-password-totp" placeholder="Base32 secret e.g. JBSWY3DPEHPK3PXP">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-password-notes">Notes (optional)</label>
+                        <textarea id="edit-password-notes" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="edit-password-favorite">
+                            <span>Mark as favorite</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="delete-password-btn">Delete</button>
+                <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="update-password">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Password Details Modal -->
+    <div class="modal" id="view-password-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="view-modal-title-wrap">
+                    <div class="password-icon" id="view-password-icon">G</div>
+                    <div>
+                        <h2 id="view-password-title">Account</h2>
+                        <span class="category-badge" id="view-password-category">Personal</span>
+                    </div>
+                </div>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body" id="view-password-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="view-delete-btn">Move to Trash</button>
+                <button type="button" class="btn btn-secondary" id="view-duplicate-btn">
+                    <i class="fas fa-clone"></i> Duplicate
+                </button>
+                <button type="button" class="btn btn-secondary close-modal">Close</button>
+                <button type="button" class="btn btn-primary" id="view-edit-btn">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="export-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Export Vault Data</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 16px; color: var(--gray); font-size: 14px;">Choose how you want to export your vault. Encrypted backups protect your passwords with AES-256-GCM using your master password.</p>
+                <div class="export-options">
+                    <button type="button" class="export-option-card" id="export-encrypted-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        <div>
+                            <h4>Encrypted Backup (.securepass.json)</h4>
+                            <p>Recommended — protected with AES-256-GCM encryption</p>
+                        </div>
+                    </button>
+                    <button type="button" class="export-option-card" id="export-json-btn">
+                        <i class="fas fa-file-code"></i>
+                        <div>
+                            <h4>Plain JSON (.json)</h4>
+                            <p>Unencrypted JSON backup (compatible with AzzuPass import)</p>
+                        </div>
+                    </button>
+                    <button type="button" class="export-option-card" id="export-csv-btn">
+                        <i class="fas fa-file-csv"></i>
+                        <div>
+                            <h4>Plain CSV (.csv)</h4>
+                            <p>Spreadsheet &amp; browser-compatible CSV format</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Legal Info Modal -->
+    <div class="modal" id="legal-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="legal-modal-title">Privacy &amp; Terms</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body" id="legal-modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Card Modal -->
+    <div class="modal" id="card-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="card-modal-title">Add Payment Card</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="card-form">
+                    <input type="hidden" id="card-id">
+                    <div class="form-group">
+                        <label for="card-label">Card Nickname *</label>
+                        <input type="text" id="card-label" placeholder="e.g., Personal Visa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="card-holder">Cardholder Name *</label>
+                        <input type="text" id="card-holder" placeholder="Name on card" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="card-number">Card Number *</label>
+                        <input type="text" id="card-number" inputmode="numeric" placeholder="4532 •••• •••• 1234" maxlength="23" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="card-expiry">Expiry (MM/YY) *</label>
+                            <input type="text" id="card-expiry" placeholder="09/29" maxlength="7" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-cvv">CVV / Security Code *</label>
+                            <input type="password" id="card-cvv" inputmode="numeric" placeholder="123" maxlength="4" autocomplete="off" required>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="card-notes">PIN / Billing Notes (optional)</label>
+                        <textarea id="card-notes" rows="2" placeholder="Billing ZIP or notes..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-card-btn">Save Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secure Note Modal -->
+    <div class="modal" id="note-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="note-modal-title">Add Secure Note</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="note-form">
+                    <input type="hidden" id="note-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="note-title">Title *</label>
+                            <input type="text" id="note-title" placeholder="e.g., Wi-Fi &amp; Recovery Keys" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="note-category">Category</label>
+                            <select id="note-category">
+                                <option value="General">General</option>
+                                <option value="Recovery Keys">Recovery Keys</option>
+                                <option value="Software Licenses">Software Licenses</option>
+                                <option value="Identity">Identity &amp; Docs</option>
+                                <option value="Work">Work</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="note-content">Encrypted Note Content *</label>
+                        <textarea id="note-content" rows="6" placeholder="Write private notes, SSH keys, license keys, or recovery instructions..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-note-btn">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal" id="shortcuts-modal">
+        <div class="modal-content" style="max-width: 460px;">
+            <div class="modal-header">
+                <h2>Keyboard Shortcuts</h2>
+                <button type="button" class="close-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcuts-list">
+                    <div class="shortcut-row"><span>Focus Global Search</span><kbd>Ctrl / ⌘ + K</kbd></div>
+                    <div class="shortcut-row"><span>Lock Vault Immediately</span><kbd>Ctrl / ⌘ + L</kbd></div>
+                    <div class="shortcut-row"><span>Open Password Generator</span><kbd>Ctrl / ⌘ + G</kbd></div>
+                    <div class="shortcut-row"><span>Add New Password</span><kbd>Alt + N</kbd></div>
+                    <div class="shortcut-row"><span>Show Shortcuts</span><kbd>?</kbd></div>
+                    <div class="shortcut-row"><span>Close Modals / Menus</span><kbd>Esc</kbd></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary close-modal">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification" id="notification" role="status" aria-live="polite">
+        <div class="notification-icon success">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="notification-content">
+            <h4 id="notification-title">Success</h4>
+            <p id="notification-message">Operation completed successfully.</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
